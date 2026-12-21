@@ -48,6 +48,8 @@ final class PlayerModel: ObservableObject {
         QualityOption(rawValue: UserDefaults.standard.string(forKey: "quality") ?? "") ?? .auto
     private var sizeObs: NSKeyValueObservation?
     private var sizeTimer: Timer?
+    /// Source indices already tried (and failed) in the current round.
+    private var tried = Set<Int>()
 
     private(set) var playlist: [Channel]
     private var index: Int
@@ -97,16 +99,18 @@ final class PlayerModel: ObservableObject {
         index = (index + delta + playlist.count) % playlist.count
         channel = playlist[index]
         attempt = 1
+        tried = []
         play(streamAt: 0)
         onChannelChange?(channel)
     }
 
     /// Start over from the best stream of this channel.
-    func retry() { attempt = 1; play(streamAt: 0) }
+    func retry() { attempt = 1; tried = []; play(streamAt: 0) }
 
     /// Manually pick another source (the "next source" button).
     func nextSource() {
         guard streamCount > 1 else { retry(); return }
+        tried = []   // a manual switch starts a fresh round: wrap around, don't dead-end at the last source
         play(streamAt: (streamIndex + 1) % streamCount)
     }
 
@@ -189,10 +193,14 @@ final class PlayerModel: ObservableObject {
     private func fail(_ gen: Int) {
         guard gen == generation else { return }
         timeoutTask?.cancel()
-        let nextIdx = streamIndex + 1
-        if nextIdx < streamCount {
+        tried.insert(streamIndex)
+        // Next untried source, wrapping around (so a manual jump to a dead source falls back
+        // to the ones before it instead of showing an error while earlier sources still work).
+        let nextIdx = (1...max(streamCount, 1)).map { (streamIndex + $0) % max(streamCount, 1) }
+            .first { !tried.contains($0) }
+        if let nextIdx, streamCount > 0 {
             attempt += 1
-            play(streamAt: nextIdx)   // fall back to the next stream automatically
+            play(streamAt: nextIdx)
         } else {
             generation += 1
             statusObs = nil
