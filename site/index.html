@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live TV for Apple TV: Free tvOS Live Channel Player (SwiftUI, Open Source)</title>
+<meta name="description" content="Free, open-source live TV player for Apple TV (tvOS). Browse 10,000+ public live channels by category, country and language, with favorites, search, quality picker and automatic stream fallback. No account or API key.">
+<meta name="keywords" content="Apple TV live TV app, free live TV tvOS, tvOS IPTV player, HLS live stream player, watch live news Apple TV, live TV channels by country, SwiftUI tvOS app, open source IPTV player, iptv-org app, tvOS M3U8 player, Apple TV 4K app, free live channels">
+<meta name="robots" content="index,follow"><meta name="theme-color" content="#0d0d12">
+<meta property="og:type" content="website"><meta property="og:title" content="Live TV for Apple TV: Free tvOS Live Channel Player (SwiftUI, Open Source)"><meta property="og:description" content="Free, open-source live TV player for Apple TV (tvOS). Browse 10,000+ public live channels by category, country and language, with favorites, search, quality picker and automatic stream fallback. No account or API key.">
+<meta property="og:image" content="player.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Live TV for Apple TV: Free tvOS Live Channel Player (SwiftUI, Open Source)"><meta name="twitter:description" content="Free, open-source live TV player for Apple TV (tvOS). Browse 10,000+ public live channels by category, country and language, with favorites, search, quality picker and automatic stream fallback. No account or API key.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Live TV for Apple TV", "applicationCategory": "MultimediaApplication", "operatingSystem": "tvOS 17+", "description": "Free, open-source live TV player for Apple TV (tvOS). Browse 10,000+ public live channels by category, country and language, with favorites, search, quality picker and automatic stream fallback. No account or API key.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/usmanjutt47/LiveTV-tvOS", "license": "https://opensource.org/licenses/MIT"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Live TV free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The app is free and open source, and it needs no account or API key."}}, {"@type": "Question", "name": "Where do the channels come from?", "acceptedAnswer": {"@type": "Answer", "text": "From the public iptv-org playlist data (iptv-org.github.io/api). The app only reads that list and plays the links."}}, {"@type": "Question", "name": "Why does a channel say it can't be played?", "acceptedAnswer": {"@type": "Answer", "text": "Streams are run by third parties. Some are blocked outside their country or are offline. The app tries other sources for the same channel, and you can use Next Source or Try Again."}}, {"@type": "Question", "name": "Is it on the App Store?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is a source project you build with Xcode."}}, {"@type": "Question", "name": "Does it work on iPhone or iPad?", "acceptedAnswer": {"@type": "Answer", "text": "No, it is tvOS only."}}]}</script>
+<style>
+:root{--bg:#0d0d12;--card:#1b1b23;--fg:#f4f4f7;--mute:#a3a3b2;--acc:#eb2a3d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font-weight:900;letter-spacing:.12em}.logo span{color:var(--acc)}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700}
+.btn.ghost{background:transparent;border:1px solid #3a3a48}
+.hero{padding:56px 0 40px;text-align:center}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--mute);font-size:19px;max-width:700px;margin:0 auto 28px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.shot{margin:44px auto 0;max-width:900px;border-radius:18px;overflow:hidden;border:1px solid #2a2a36;box-shadow:0 30px 80px #000a}
+.shot img{display:block;width:100%;height:auto}
+.mock{aspect-ratio:16/9;background:linear-gradient(135deg,#1b1b23,#0d0d12 60%,var(--acc));display:flex;align-items:center;justify-content:center;font-size:clamp(28px,5vw,54px);font-weight:900}
+section{padding:56px 0}h2{font-size:32px;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border-radius:16px;padding:22px;border:1px solid #262633}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mute);font-size:15px}
+.steps{counter-reset:s;display:grid;gap:12px}
+.steps li{list-style:none;background:var(--card);border-radius:14px;padding:16px 18px 16px 56px;position:relative;border:1px solid #262633}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:800}
+code,pre{background:#14141b;border:1px solid #2a2a36;border-radius:8px;padding:2px 7px;font-size:14px}
+pre{padding:14px;overflow:auto}
+details{background:var(--card);border-radius:12px;padding:14px 18px;margin-bottom:10px;border:1px solid #262633}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--mute);margin:8px 0 0}
+.note{background:#1d1a12;border:1px solid #4a3d16;border-radius:14px;padding:18px;color:#e8d9a8}
+footer{border-top:1px solid #20202b;padding:32px 0 60px;color:var(--mute);font-size:14px}
+footer a{color:var(--fg)}
+.pill{display:inline-block;border:1px solid #33333f;border-radius:999px;padding:4px 12px;margin:3px;font-size:13px;color:var(--mute)}
+</style></head><body>
+<div class="wrap"><nav><div class="logo">LIVE <span>TV</span></div><a class="btn ghost" href="https://github.com/usmanjutt47/LiveTV-tvOS" rel="noopener">GitHub</a></nav>
+<header class="hero"><h1>Free <em>live TV</em> from around the world, on your Apple TV</h1><p class="lead">A Netflix-style tvOS app that plays public live channels over HLS: news, sports, movies, kids and music. No account, no API key, no subscription.</p>
+<div class="cta"><a class="btn" href="#build">Build it in 3 steps</a><a class="btn ghost" href="https://github.com/usmanjutt47/LiveTV-tvOS" rel="noopener">View source on GitHub</a></div><div class="shot"><img src="player.jpg" alt="Live TV app playing a news channel on Apple TV with the player controls open" width="1600" height="900" fetchpriority="high"></div></header>
+<section><h2>Features</h2><p class="sub">Built with SwiftUI for the Apple TV focus engine and remote.</p><div class="grid"><div class="card"><h3>10,000+ live channels</h3><p>Channels and streams come from the open iptv-org playlist data, filtered for closed and NSFW entries.</p></div><div class="card"><h3>Browse your way</h3><p>Home rows, plus Browse by Category, Country and Language, with logos.</p></div><div class="card"><h3>Search</h3><p>Find channels by name, country or category.</p></div><div class="card"><h3>Favorites and recents</h3><p>Continue Watching and a favorites list saved on your device.</p></div><div class="card"><h3>Smart player</h3><p>Swipe or press Up/Down to zap channels. If a stream fails, the next source is tried automatically.</p></div><div class="card"><h3>Quality picker</h3><p>Cap the resolution: Auto, 4K, 1080p, 720p, 480p or 360p on adaptive streams.</p></div><div class="card"><h3>Private by design</h3><p>No account and no tracking. Everything stays on your device.</p></div><div class="card"><h3>Open source</h3><p>SwiftUI, tvOS 17+. Read it, change it, learn from it.</p></div></div></section>
+<section id="build"><h2>Get it on your Apple TV</h2><p class="sub">This is an open-source app: build it yourself with Xcode (a free Apple ID works for personal testing).</p><ol class="steps" style="padding:0;margin:0"><li>Clone the repo: <pre>git clone https://github.com/usmanjutt47/LiveTV-tvOS.git</pre></li><li>Install XcodeGen and generate the project: <pre>brew install xcodegen
+xcodegen generate</pre></li><li>Open <code>LiveTV.xcodeproj</code> in Xcode, choose your Apple TV (or the tvOS Simulator) and press Run.</li></ol></section>
+<section><div class="note"><strong>Please note.</strong> Live TV does not host, own or control any streams or channels. It plays publicly available stream links listed by the iptv-org project. Availability is not guaranteed: some streams are geo-blocked or go offline without notice. Channel names and logos belong to their owners. Make sure watching a channel is allowed where you live.</div></section>
+<section><h2>FAQ</h2><p class="sub"> </p><details><summary>Is Live TV free?</summary><p>Yes. The app is free and open source, and it needs no account or API key.</p></details><details><summary>Where do the channels come from?</summary><p>From the public iptv-org playlist data (iptv-org.github.io/api). The app only reads that list and plays the links.</p></details><details><summary>Why does a channel say it can&#x27;t be played?</summary><p>Streams are run by third parties. Some are blocked outside their country or are offline. The app tries other sources for the same channel, and you can use Next Source or Try Again.</p></details><details><summary>Is it on the App Store?</summary><p>No. It is a source project you build with Xcode.</p></details><details><summary>Does it work on iPhone or iPad?</summary><p>No, it is tvOS only.</p></details></section>
+<section><h2>Topics</h2><div><span class="pill">Apple TV live TV app</span><span class="pill">free live TV tvOS</span><span class="pill">tvOS IPTV player</span><span class="pill">HLS live stream player</span><span class="pill">watch live news Apple TV</span><span class="pill">live TV channels by country</span><span class="pill">SwiftUI tvOS app</span><span class="pill">open source IPTV player</span><span class="pill">iptv-org app</span><span class="pill">tvOS M3U8 player</span><span class="pill">Apple TV 4K app</span><span class="pill">free live channels</span></div></section>
+<footer>Live TV is not affiliated with iptv-org or any broadcaster. <br>Source code: <a href="https://github.com/usmanjutt47/LiveTV-tvOS" rel="noopener">github.com/usmanjutt47/LiveTV-tvOS</a> · Other project: <a href="https://github.com/usmanjutt47/MovieHub-tvOS" rel="noopener">MovieHub for Apple TV</a></footer></div>
+</body></html>
