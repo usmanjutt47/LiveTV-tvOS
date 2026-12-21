@@ -17,7 +17,7 @@ A free, open-source live-TV player for Apple TV, written in SwiftUI. It browses 
 - **Browse** by Category, Country and Language, with channel grids and logos.
 - **Search** by channel name, country or category.
 - **Favorites** and **Recently Watched**, stored locally (long-press a channel for a menu).
-- **Player**: info banner, Up/Down to zap to the next/previous channel, Left/Right or click for controls (Previous, Favorite, Next Source, Next), loading indicator, automatic fallback to the next stream, Try Again / Next Channel / Close on failure, remembers the last channel, Play/Pause.
+- **Player**: quality picker (Auto, 2160p, 1080p, 720p, 480p, 360p), info banner, Up/Down to zap to the next/previous channel, Left/Right or click for controls (Previous, Favorite, Next Source, Next), loading indicator, automatic fallback to the next stream, Try Again / Next Channel / Close on failure, remembers the last channel, Play/Pause.
 - Per-stream `user_agent` and `referrer` from the data are sent as HTTP headers.
 - **Settings**: refresh channel list, hide categories, clear favorites / recents / everything, about and attribution.
 - Offline/empty/error states; the channel list is cached on disk (refreshed after 24 h or on demand) and used when offline.

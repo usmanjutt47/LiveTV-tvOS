@@ -7,7 +7,7 @@ struct PlayerScreen: View {
     @EnvironmentObject var store: CatalogStore
     @Environment(\.dismiss) private var dismiss
 
-    enum Field: Hashable { case surface, prev, fav, source, next, retry }
+    enum Field: Hashable { case surface, prev, fav, quality, source, next, retry }
     @FocusState private var focus: Field?
     @State private var showControls = false
     @State private var showInfo = true
@@ -113,7 +113,8 @@ struct PlayerScreen: View {
                             Text(model.channel.name).font(.system(size: 42, weight: .bold)).lineLimit(1)
                             Text("● LIVE").font(.system(size: 20, weight: .heavy)).padding(.horizontal, 12).padding(.vertical, 4)
                                 .background(Capsule().fill(Theme.accent))
-                            if let q = model.currentQuality { Text(q).font(.system(size: 20, weight: .semibold)).foregroundStyle(.white.opacity(0.8)) }
+                            if model.videoSize.height > 0 { Text("\(Int(model.videoSize.height))p").font(.system(size: 20, weight: .semibold)).foregroundStyle(.white.opacity(0.8)) }
+                            else if let q = model.currentQuality { Text(q).font(.system(size: 20, weight: .semibold)).foregroundStyle(.white.opacity(0.8)) }
                         }
                         Text(detailLine).font(.system(size: 24)).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
                     }
@@ -130,6 +131,16 @@ struct PlayerScreen: View {
                             Label(user.isFavorite(model.channel.id) ? "Favorited" : "Favorite",
                                   systemImage: user.isFavorite(model.channel.id) ? "heart.fill" : "heart")
                         }.buttonStyle(PillButtonStyle(prominent: user.isFavorite(model.channel.id))).focused($focus, equals: .fav)
+                        Menu {
+                            ForEach(QualityOption.allCases) { q in
+                                Button {
+                                    model.setQuality(q); bump()
+                                } label: {
+                                    if q == model.quality { Label(q.title, systemImage: "checkmark") } else { Text(q.title) }
+                                }
+                            }
+                        } label: { Label("Quality: \(model.quality.shortTitle)", systemImage: "slider.horizontal.3") }
+                            .buttonStyle(PillButtonStyle()).focused($focus, equals: .quality)
                         Button { model.nextSource(); bump() } label: { Label("Next Source", systemImage: "arrow.triangle.2.circlepath") }
                             .buttonStyle(PillButtonStyle()).focused($focus, equals: .source)
                             .disabled(model.streamCount < 2)
@@ -170,7 +181,7 @@ struct PlayerScreen: View {
     private func bump() {
         hideTask?.cancel()
         hideTask = Task {
-            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            try? await Task.sleep(nanoseconds: 12_000_000_000)
             if !Task.isCancelled { await MainActor.run { hideControls() } }
         }
     }

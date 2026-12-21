@@ -2,6 +2,33 @@ import AVFoundation
 import Combine
 import SwiftUI
 
+/// Maximum resolution the player may pick from an HLS master playlist.
+enum QualityOption: String, CaseIterable, Identifiable {
+    case auto, p2160, p1080, p720, p480, p360
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .auto: return "Auto (best)"
+        case .p2160: return "2160p (4K)"
+        case .p1080: return "1080p"
+        case .p720: return "720p"
+        case .p480: return "480p"
+        case .p360: return "360p (data saver)"
+        }
+    }
+    var shortTitle: String { self == .auto ? "Auto" : title.components(separatedBy: " ")[0] }
+    var maxResolution: CGSize {
+        switch self {
+        case .auto: return .zero
+        case .p2160: return CGSize(width: 3840, height: 2160)
+        case .p1080: return CGSize(width: 1920, height: 1080)
+        case .p720: return CGSize(width: 1280, height: 720)
+        case .p480: return CGSize(width: 854, height: 480)
+        case .p360: return CGSize(width: 640, height: 360)
+        }
+    }
+}
+
 /// Drives AVPlayer for one channel at a time, with stream fallback + retry.
 @MainActor
 final class PlayerModel: ObservableObject {
@@ -16,6 +43,10 @@ final class PlayerModel: ObservableObject {
     @Published private(set) var state: State = .loading
     @Published private(set) var streamIndex = 0
     @Published private(set) var attempt = 1
+    @Published private(set) var videoSize: CGSize = .zero
+    @Published private(set) var quality: QualityOption =
+        QualityOption(rawValue: UserDefaults.standard.string(forKey: "quality") ?? "") ?? .auto
+    private var sizeObs: NSKeyValueObservation?
 
     private(set) var playlist: [Channel]
     private var index: Int
@@ -42,6 +73,12 @@ final class PlayerModel: ObservableObject {
     var currentQuality: String? { channel.streams[safe: streamIndex]?.quality }
     var previousChannel: Channel? { playlist.count > 1 ? playlist[(index - 1 + playlist.count) % playlist.count] : nil }
     var nextChannel: Channel? { playlist.count > 1 ? playlist[(index + 1) % playlist.count] : nil }
+
+    func setQuality(_ q: QualityOption) {
+        quality = q
+        UserDefaults.standard.set(q.rawValue, forKey: "quality")
+        if let item = player.currentItem { item.preferredMaximumResolution = q.maxResolution }
+    }
 
     func next() { zap(by: 1) }
     func previous() { zap(by: -1) }
@@ -78,7 +115,8 @@ final class PlayerModel: ObservableObject {
         generation += 1
         let gen = generation
         timeoutTask?.cancel()
-        statusObs = nil; bufferObs = nil
+        statusObs = nil; bufferObs = nil; sizeObs = nil
+        videoSize = .zero
         endObs.forEach(NotificationCenter.default.removeObserver)
         endObs = []
         streamIndex = i
@@ -99,6 +137,13 @@ final class PlayerModel: ObservableObject {
         }
         let item = AVPlayerItem(asset: asset)
         item.preferredForwardBufferDuration = 6
+        item.preferredMaximumResolution = quality.maxResolution
+        sizeObs = item.observe(\.presentationSize, options: [.new]) { [weak self] item, _ in
+            Task { @MainActor in
+                guard let self, gen == self.generation else { return }
+                self.videoSize = item.presentationSize
+            }
+        }
         player.replaceCurrentItem(with: item)
 
         statusObs = item.observe(\.status, options: [.new]) { [weak self] item, _ in
