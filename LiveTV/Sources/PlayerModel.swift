@@ -47,6 +47,7 @@ final class PlayerModel: ObservableObject {
     @Published private(set) var quality: QualityOption =
         QualityOption(rawValue: UserDefaults.standard.string(forKey: "quality") ?? "") ?? .auto
     private var sizeObs: NSKeyValueObservation?
+    private var sizeTimer: Timer?
 
     private(set) var playlist: [Channel]
     private var index: Int
@@ -63,6 +64,14 @@ final class PlayerModel: ObservableObject {
         self.index = self.playlist.firstIndex(of: channel) ?? 0
         player.automaticallyWaitsToMinimizeStalling = true
         player.allowsExternalPlayback = true
+        // presentationSize KVO can miss in-stream HLS variant switches: poll too.
+        sizeTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, let item = self.player.currentItem, self.state == .playing else { return }
+                let size = item.presentationSize
+                if size != self.videoSize { self.videoSize = size }
+            }
+        }
         play(streamAt: 0)
         onChannelChange?(channel)
     }
@@ -102,6 +111,7 @@ final class PlayerModel: ObservableObject {
     }
 
     func stop() {
+        sizeTimer?.invalidate(); sizeTimer = nil
         generation += 1
         timeoutTask?.cancel()
         statusObs = nil; bufferObs = nil

@@ -113,7 +113,7 @@ struct PlayerScreen: View {
                             Text(model.channel.name).font(.system(size: 42, weight: .bold)).lineLimit(1)
                             Text("● LIVE").font(.system(size: 20, weight: .heavy)).padding(.horizontal, 12).padding(.vertical, 4)
                                 .background(Capsule().fill(Theme.accent))
-                            if model.videoSize.height > 0 { Text("\(Int(model.videoSize.height))p").font(.system(size: 20, weight: .semibold)).foregroundStyle(.white.opacity(0.8)) }
+                            if model.videoSize.height > 0 { Text(String(Int(model.videoSize.height)) + "p").font(.system(size: 20, weight: .semibold)).foregroundStyle(.white.opacity(0.8)) }
                             else if let q = model.currentQuality { Text(q).font(.system(size: 20, weight: .semibold)).foregroundStyle(.white.opacity(0.8)) }
                         }
                         Text(detailLine).font(.system(size: 24)).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
@@ -182,7 +182,12 @@ struct PlayerScreen: View {
         hideTask?.cancel()
         hideTask = Task {
             try? await Task.sleep(nanoseconds: 12_000_000_000)
-            if !Task.isCancelled { await MainActor.run { hideControls() } }
+            if !Task.isCancelled {
+                await MainActor.run {
+                    // Don't yank the controls away while the Quality menu is open.
+                    if focus == .quality || focus == nil { bump() } else { hideControls() }
+                }
+            }
         }
     }
     private func flashInfo() {
